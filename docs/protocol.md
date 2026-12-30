@@ -81,7 +81,8 @@ People are simulated with the true labels. We repeat the test with 5% and 10% wr
 - recalibrate on the most recent scores: the same after every item;
 - drift test: Kolmogorov-Smirnov on the last 60 scores against the reference, every 10 items at p < 0.001, then the same
   quantile;
-- CTA, written again from the equations of the paper (tail level 0.05, window 128, update every 8 items);
+- CTA, written again from the equations of the paper (tail level 0.05, update every 16 items), with the paper's window of 128
+  and, because our streams are short, also with 32;
 - checking a random sample instead of the highest items, with the same window (for the number of checks);
 - nonconform's simple jumper martingale (for delay and false warnings only).
 
@@ -111,4 +112,11 @@ At most 3 Colab units, one hour of CPU time per evaluation, 500 MB of local down
 
 ## Changes after this version
 
-None yet.
+1. Before any evaluation was run or any score was looked at: CTA updates every 16 items as in the paper (we had written 8)
+   and is also run with a window of 32. Sizes of the parts, as normal items: VisA 100 reference, 60 before, 140 after,
+   100 audit; network 300, 150, 400, 500; RobustAD 90 from its training set, 60 (30 without a change), 70% of the new set
+   (60 without a change), and the rest for audit. In `burst` and `both` the stream after the change is as long as the
+   defects allow.
+2. At the same time: with `none`, a warning counts as false only if the old threshold is not too low by the definition
+   above. RobustAD's test images differ from its training images, so its threshold can be wrong from the start. The
+   raw share of warnings is reported too.

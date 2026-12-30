@@ -1,0 +1,20 @@
+# How the image scores were made: hei-research (a private job runner) sends image_scores.py to one Colab GPU.
+[experiment]
+name = "staleline-image-scores"
+script = "image_scores.py"
+seed = 0
+device = "cuda"
+min_vram_mib = 6000
+estimated_seconds = 1500
+max_seconds = 3600
+dataset = "visa-20220922+robustad-82c642b2"
+dataset_mib = 0
+compatibility = "staleline-scores-v1"
+data_class = "public"
+epochs = 1
+
+[colab]
+gpu = "T4"
+units_per_hour = 2.0
+max_units = 3.0
+requirements = ["timm==1.0.32"]
