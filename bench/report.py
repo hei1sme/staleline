@@ -13,6 +13,8 @@ import matplotlib
 import numpy as np
 import pandas as pd
 
+from staleline import Settings
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -91,8 +93,12 @@ def notice_table(t):
 def change_table(t):
     d = t[(t.policy == OURS) & (t.condition == "shift") & (t.data != "network")]
     rows = []
+    names = {("MetalParts", "test1"): "ambient light", ("MetalParts", "test2"): "position", ("MetalParts", "test3"): "rotation",
+        ("MetalParts", "test4"): "scale", ("MetalParts", "test5"): "background 1", ("MetalParts", "test6"): "background 2",
+        ("PCB", "test1"): "time of day", ("PCB", "test2"): "time of day, auto white balance", ("PCB", "test3"): "rotation",
+        ("PCB", "test4"): "position", ("PCB", "test5"): "shadow"}
     for (data, obj, change, detector), g in d.groupby(["data", "object", "change", "detector"], sort=False):
-        rows.append([data, obj, change, detector, pct(g.old_fpr.mean(), 0), pct(g.fpr.mean(), 0), pct(g.old_fnr.mean(), 0), pct(g.fnr.mean(), 0),
+        rows.append([data, obj, names.get((obj, change), change), detector, pct(g.old_fpr.mean(), 0), pct(g.fpr.mean(), 0), pct(g.old_fnr.mean(), 0), pct(g.fnr.mean(), 0),
             pct(g.best_fnr.mean(), 0), pct(g.applied.mean(), 0), pct(g.refused.mean(), 0)])
     return table(["Data", "Object", "Change", "Detector", "False alarms before", "after", "Misses before", "after", "ideal", "New threshold", "Refused"], rows, 4)
 
@@ -106,6 +112,34 @@ def sample_table(t):
             rows.append([name, "highest scores first" if p == OURS else "random sample", f"{len(both)} of {len(s)}", f"{both.checks.median():.0f}" if len(both) else "-",
                 pct(both.fpr.mean()) if len(both) else "-", pct(both.fnr.mean()) if len(both) else "-"])
     return table(["Data", "What the person looks at", "New thresholds", "Median checks", "False alarms", "Misses"], rows, 2)
+
+
+def matched(t, data):
+    """Runs in which both ways of sampling gave a new threshold."""
+    key = ["object", "detector", "change", "seed"]
+    a, b = (broken(t[(t.data == data) & (t.policy == p)]).set_index(key) for p in (OURS, "staleline, random sample"))
+    keep = a.index[a.applied].intersection(b.index[b.applied])
+    return a.loc[keep], b.loc[keep]
+
+
+def size_table(t):
+    s = broken(t[t.policy == OURS])
+    s = s.assign(size=pd.cut(s.old_fpr, [0.1, 0.2, 0.4, 0.7, 1.0], labels=["10 to 20%", "20 to 40%", "40 to 70%", "above 70%"]))
+    rows = []
+    for data, name in ROWS.items():
+        for size, g in s[s.data == data].groupby("size", observed=True):
+            seen = g[g.noticed]
+            rows.append([name, size, len(g), pct(g.noticed.mean(), 0), f"{seen.warned.median():.0f}" if len(seen) else "-", f"{g.items_after.median():.0f}"])
+    return table(["Data", "False alarms of the old threshold", "Runs", "Noticed", "Median delay, items", "Items in the stream after the change"], rows, 2)
+
+
+def both_table(t):
+    rows = []
+    for data, name in ROWS.items():
+        for p in ("never", "schedule", "CTA, window 128", OURS):
+            g = t[(t.data == data) & (t.policy == p) & (t.condition == "both")]
+            rows.append([name, p, pct(g.fpr.mean()), pct(g.fnr.mean()), pct(g.best_fnr.mean())])
+    return table(["Data", "Policy", "False alarms", "Misses", "Misses with the ideal threshold"], rows, 2)
 
 
 def wrong_table(t):
@@ -139,6 +173,11 @@ def facts(t):
             q = t[(t.data == data) & (t.policy == p)]
             qb, qs = q[q.condition == "burst"], broken(q)
             f |= {f"{k}{n}_burst_added": pct((qb.fnr - qb.old_fnr).mean()), f"{k}{n}_fpr": pct(qs.fpr.mean()), f"{k}{n}_fnr": pct(qs.fnr.mean())}
+        x, y = matched(t, data)
+        f |= {k + "matched": len(x), k + "matched_checks": f"{x.checks.median():.0f}", k + "random_checks": f"{y.checks.median():.0f}",
+            k + "matched_fpr": pct(x.fpr.mean()), k + "random_fpr": pct(y.fpr.mean()), k + "matched_fnr": pct(x.fnr.mean()), k + "random_fnr": pct(y.fnr.mean()),
+            k + "applied_lost": int((a.best_fnr > 0.5).sum()), k + "lost_share": pct((s.best_fnr > 0.5).mean(), 0), k + "applied_best": pct(a.best_fnr.mean()),
+            k + "refused_best": pct(s[s.refused].best_fnr.mean()), k + "late": int((~s.applied & ~s.refused).sum())}
         if len(a):
             lo, hi = interval(a, "fpr")
             f[k + "applied_fpr_interval"] = f"{100 * lo:.1f} to {100 * hi:.1f}%"
@@ -196,9 +235,17 @@ def main():
     times = json.loads((RESULTS / "time_test.json").read_text())
     order = pd.read_csv(RESULTS / "time_order.csv")
     timed = order[order.order == "time"]
+    promise = json.loads((RESULTS / "simulation.json").read_text())
+    cases = {k: v for k, v in promise.items() if isinstance(v, dict)}
     values = facts(t) | {
+        "sizes": size_table(t), "both": both_table(t),
+        "quiet_items": f"{promise['quiet_items']:,}", "quiet_warnings": promise["false_warnings"], "worst_promise": pct(max(v["above_limit"] for v in cases.values())),
+        "promise_table": table(["Simulated change", "New thresholds", "Mean false alarms", "Above the 10% limit", "Median checks"],
+            [[k, f"{v['new_thresholds']} of {v['runs']}", pct(v["mean_false_alarms"]), pct(v["above_limit"]), f"{v['median_checks']:.0f}"] for k, v in cases.items()]),
         "runs": f"{len(t[t.policy == OURS]):,}",
-        "ms": f"{times[OURS]:.2f}",
+        "ms": f"{times[OURS]:.2f}", "limit": pct(Settings.limit, 0), "max_defects": pct(Settings.max_defects, 0), "window": Settings.window,
+        "visa_drift_noticed": pct(broken(t[(t.data == "visa") & (t.policy == "drift test")]).noticed.mean(), 0),
+        "visa_small_noticed": pct((lambda s: s[s.old_fpr <= 0.2].noticed.mean())(broken(t[(t.data == "visa") & (t.policy == OURS)])), 0),
         "policy_visa": policy_table(t, "visa"), "policy_robustad": policy_table(t, "robustad"), "policy_network": policy_table(t, "network"),
         "decisions": decision_table(t), "notice": notice_table(t), "changes": change_table(t), "samples": sample_table(t), "wrong": wrong_table(t),
         "predictions": predictions(t), "dev_predictions": predictions(dev),

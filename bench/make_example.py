@@ -45,8 +45,8 @@ def main():
     out = {
         "light": dict(title="Camera: the light gets darker", reference=short(normal[ref]),
             **stream(normal[before], bad, get(OBJECT, CHANGE, "normal")[after], get(OBJECT, CHANGE, "defect"), 0.03, 150)),
-        "defects": dict(title="Camera: same light, more real defects", reference=short(normal[ref]),
-            **stream(normal[before], bad, normal[after], bad, 0.4, 100)),
+        "attack": dict(title="Network: same device, an attack begins", reference=short(traffic[:300]),
+            **stream(traffic[300:500], net("none", "defect"), traffic[500:], net("none", "defect"), 0.4, 100)),
         "device": dict(title="Network: a new device is connected", reference=short(traffic[:300]),
             **stream(traffic[300:500], net("none", "defect"), net("device 3", "normal"), net("device 3", "defect"), 0.03, 150)),
     }

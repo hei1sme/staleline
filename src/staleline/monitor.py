@@ -404,4 +404,5 @@ class Monitor:
         n, hits = len(self._alarms), sum(self._alarms)
         if n and rate_high(hits, n, 1 - self.settings.confidence) <= self._usual:
             return Status(OK, f"{hits} of the last {n} items raised an alarm, as expected.", self.threshold, alarm)
-        return Status(UNSURE, f"Only {n} items seen so far, too few to confirm the threshold.", self.threshold, alarm)
+        why = f"{hits} of the last {n} items raised an alarm. This does not yet confirm the threshold; keep watching."
+        return Status(UNSURE, why, self.threshold, alarm)

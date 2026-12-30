@@ -1,0 +1,12 @@
+{
+ "CTA, window 128":0.0114,
+ "CTA, window 32":0.0131,
+ "drift test":0.0928,
+ "most recent":0.0185,
+ "never":0.0004,
+ "schedule":0.0007,
+ "staleline":0.0498,
+ "staleline, 10% wrong answers":0.0471,
+ "staleline, 5% wrong answers":0.0469,
+ "staleline, random sample":0.0465
+}

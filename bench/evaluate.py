@@ -193,7 +193,7 @@ if __name__ == "__main__":
         for condition in ("none", "burst") if unit[3] == "none" else ("shift", "both"):
             jobs += [(unit, condition, range(s, s + 10)) for s in range(0, SEEDS, 10)]
     clock = time.time()
-    with ProcessPoolExecutor(8, initializer=prepare) as pool:
+    with ProcessPoolExecutor(12, initializer=prepare) as pool:
         table = pd.DataFrame([r for rows in pool.map(run, jobs) for r in rows])
     ms = table.pop("ms_per_item").groupby(table.policy).median()
     (RESULTS / f"time_{part}.json").write_text(ms.dropna().round(4).to_json(indent=1) + "\n")
