@@ -134,4 +134,4 @@ This README is generated from `docs/readme_text.md`.
 
 Code: MIT. The scores and the small images come from data under CC BY 4.0, changed by us (resized, dimmed, scored):
 [VisA](https://github.com/amazon-science/spot-diff) (Zou et al., 2022), [RobustAD](https://huggingface.co/datasets/AmazonScience/RobustAD) (Pemula et al., 2025) and
-[N-BaIoT](https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot) (Meidan et al., 2018). Details: [data and licences](docs/data.md). Built with the help of Claude Code.
+[N-BaIoT](https://archive.ics.uci.edu/dataset/442/detection+of+iot+botnet+attacks+n+baiot) (Meidan et al., 2018). Details: [data and licences](docs/data.md). Built by [Le Nguyen Gia Hung](https://heiisme.me) with the help of Claude Code.
