@@ -63,7 +63,7 @@ class DriftTest(Never):
 
     def step(self):
         if self.n % 10 == 0 and len(self.recent) == self.window:
-            if ks_2samp(self.recent, self.reference).pvalue < 0.001:
+            if ks_2samp(self.recent, self.reference, method="asymp").pvalue < 0.001:
                 self.warned_at = self.n if self.warned_at is None else self.warned_at
                 self.threshold = quantile(self.recent)
                 self.reference = np.array(self.recent)

@@ -29,6 +29,8 @@ class StalelineRandom(Staleline):
 
     def answer(self, truth, known_defects):
         m = self.monitor
+        if self.done:
+            return
         if m.episode is not None and m.episode.phase == "setting" and m.episode.window is not None:
             s, normals = m.settings, []
             need = normals_needed(s.limit, s.confidence)

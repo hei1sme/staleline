@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "staleline"
+version = "0.1.0"
+description = "Notice when an alarm threshold is no longer valid, and reset it with a few human checks."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Le Nguyen Gia Hung" }]
+dependencies = ["numpy>=1.26", "scipy>=1.11"]
+
+[project.optional-dependencies]
+bench = ["matplotlib>=3.8", "nonconform==2.3.0", "pandas>=2.2", "scikit-learn>=1.5"]
+test = ["pytest>=8"]
+
+[project.scripts]
+staleline = "staleline.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/staleline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
