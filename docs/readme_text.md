@@ -21,9 +21,10 @@ the new images they would be {{visa_applied_best}}. A threshold trades one error
 
 ![False alarms after a change against misses hidden when defects rise](docs/results.png)
 
-Bottom left is best. Every method that recalibrates without asking gets few false alarms, but the orange ones hide
-real defects when defects become more frequent. staleline hides none. It stays to the right when it refuses a new
-threshold or has not noticed a small change.
+Bottom left is best. The orange methods recalibrate on recent scores. They get few false alarms, but hide real defects when
+defects become more frequent. staleline added no misses there. It stays to the right when it refuses a new threshold or has not
+noticed a small change. **CTA, a published method that needs no labels, does better than staleline in this picture** on two of
+the three sets. The picture leaves out what its new thresholds miss: {{network_cta_fnr}} of the attacks on the new devices ({{network_cta_never}} before), without a warning.
 
 All tables: **[technical report](docs/REPORT.md)**. The design was [written down first](docs/protocol.md).
 
@@ -86,6 +87,8 @@ the same as a web page and JSON service on your own computer.
 
 - **Our first prediction failed.** We expected at most 10% false alarms after every kind of change. It was {{visa_fpr}},
   {{robustad_fpr}} and {{network_fpr}} on the three held-out sets, because staleline often refuses or does not notice in time.
+- **A method without labels had fewer false alarms.** On VisA, CTA reached {{visa_cta_fpr}} false alarms and staleline {{visa_fpr}}, with {{visa_cta_burst_added}} added misses when
+  defects rose. If you only want few false alarms, use CTA. staleline adds the refusal and a check by a person.
 - **Small damage goes unseen.** When 10 to 20% of normal items raised an alarm, staleline noticed it in only {{visa_small_noticed}} of the runs on
   VisA. The simple drift test noticed broken thresholds more often ({{visa_drift_noticed}} against {{visa_noticed}}), but then it moves the threshold blindly.
 - **Refusing is not repairing.** On photos with recorded changes staleline refused in {{robustad_refused}} of {{robustad_broken}} runs. That was right, because the

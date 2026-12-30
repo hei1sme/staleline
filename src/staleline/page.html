@@ -37,7 +37,7 @@ li{margin-bottom:6px}
 </style>
 <main>
 <h1>staleline</h1>
-<section id="verdict" aria-live="polite"><strong></strong><p></p><p class="facts"></p></section>
+<section id="verdict" aria-live="polite" tabindex="-1"><strong></strong><p></p><p class="facts"></p></section>
 <section id="example" hidden>
 <h2>Example line: circuit boards, one after another</h2>
 <div class="row">
@@ -47,7 +47,7 @@ li{margin-bottom:6px}
 </div>
 </section>
 <section id="task" hidden>
-<h2></h2>
+<h2 tabindex="-1"></h2>
 <div class="row" id="actions"></div>
 <p id="error" role="alert"></p>
 <div id="items"></div>
@@ -79,7 +79,10 @@ function draw(s){
   $("#verdict strong").textContent=title;
   $("#verdict p").textContent=s.reason;
   $("#verdict .facts").textContent=`${s.seen} items seen, threshold ${s.threshold.toPrecision(4)}`+(s.phase?`, ${s.checks_done} human checks since the warning`:"");
+  const old=document.activeElement, inside=$("#task").contains(old), name=old.ariaLabel||old.textContent;
   drawChart(s);drawTask(s);
+  // Redrawing removes the pressed button. Go to the same button or to the heading, never to another answer.
+  if(inside&&!old.isConnected) ([...$("#task").querySelectorAll("button")].find(b=>(b.ariaLabel||b.textContent)===name)||($("#task").hidden?$("#verdict"):$("#task h2"))).focus();
   $("#history").replaceChildren(...s.history.slice().reverse().map(e=>el("li",{textContent:say(e)})));
   if(s.example){
     $("#example").hidden=false;

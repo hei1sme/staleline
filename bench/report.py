@@ -245,6 +245,7 @@ def main():
         "runs": f"{len(t[t.policy == OURS]):,}",
         "ms": f"{times[OURS]:.2f}", "limit": pct(Settings.limit, 0), "max_defects": pct(Settings.max_defects, 0), "window": Settings.window,
         "visa_drift_noticed": pct(broken(t[(t.data == "visa") & (t.policy == "drift test")]).noticed.mean(), 0),
+        "network_cta_never": pct(broken(t[(t.data == "network") & (t.policy == "never")]).fnr.mean()),
         "visa_small_noticed": pct((lambda s: s[s.old_fpr <= 0.2].noticed.mean())(broken(t[(t.data == "visa") & (t.policy == OURS)])), 0),
         "policy_visa": policy_table(t, "visa"), "policy_robustad": policy_table(t, "robustad"), "policy_network": policy_table(t, "network"),
         "decisions": decision_table(t), "notice": notice_table(t), "changes": change_table(t), "samples": sample_table(t), "wrong": wrong_table(t),

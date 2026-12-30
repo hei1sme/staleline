@@ -125,7 +125,8 @@ After a change, for broken thresholds, and in streams where only the defects inc
 | **staleline** | 41.4% | 44.6% | 5.0% | 45.8% |
 
 The schedule, the most recent scores and the drift test reach 4 to 6% false alarms after a change. The same rules raise the threshold when defects increase, and then miss most of them.
-CTA avoids that, as its authors say, and needs no labels. It does not say when the detector is lost. Its window of 128 is
+CTA avoids that, as its authors say, and needs no labels. On VisA it leaves fewer false alarms than staleline (2.6% against 17.1%) at the price of
+more misses (53.9% against 30.6%), so our human checks did not buy a better threshold there. What they buy is the refusal: CTA does not say when the detector is lost. Its window of 128 is
 longer than most RobustAD streams here, which explains its first line there; the window of 32 is the fair one. CTA is our own short version, not the authors' code.
 
 New conditions together with 30% defects:

@@ -21,9 +21,10 @@ the new images they would be 40.7%. A threshold trades one error for the other, 
 
 ![False alarms after a change against misses hidden when defects rise](docs/results.png)
 
-Bottom left is best. Every method that recalibrates without asking gets few false alarms, but the orange ones hide
-real defects when defects become more frequent. staleline hides none. It stays to the right when it refuses a new
-threshold or has not noticed a small change.
+Bottom left is best. The orange methods recalibrate on recent scores. They get few false alarms, but hide real defects when
+defects become more frequent. staleline added no misses there. It stays to the right when it refuses a new threshold or has not
+noticed a small change. **CTA, a published method that needs no labels, does better than staleline in this picture** on two of
+the three sets. The picture leaves out what its new thresholds miss: 88.9% of the attacks on the new devices (42.2% before), without a warning.
 
 All tables: **[technical report](docs/REPORT.md)**. The design was [written down first](docs/protocol.md).
 
@@ -86,6 +87,8 @@ the same as a web page and JSON service on your own computer.
 
 - **Our first prediction failed.** We expected at most 10% false alarms after every kind of change. It was 17.1%,
   59.7% and 41.4% on the three held-out sets, because staleline often refuses or does not notice in time.
+- **A method without labels had fewer false alarms.** On VisA, CTA reached 2.6% false alarms and staleline 17.1%, with 0.9% added misses when
+  defects rose. If you only want few false alarms, use CTA. staleline adds the refusal and a check by a person.
 - **Small damage goes unseen.** When 10 to 20% of normal items raised an alarm, staleline noticed it in only 5% of the runs on
   VisA. The simple drift test noticed broken thresholds more often (95% against 51%), but then it moves the threshold blindly.
 - **Refusing is not repairing.** On photos with recorded changes staleline refused in 403 of 671 runs. That was right, because the

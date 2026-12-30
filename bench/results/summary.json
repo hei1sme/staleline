@@ -158,6 +158,7 @@
  "max_defects": "50%",
  "window": 60,
  "visa_drift_noticed": "95%",
+ "network_cta_never": "42.2%",
  "visa_small_noticed": "5%",
  "time_warned": 7,
  "time_devices": 9,
