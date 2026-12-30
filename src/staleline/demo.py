@@ -76,7 +76,7 @@ def main() -> int:
 
 
 class Player:
-    """Feeds the web page with images of candles. Images repeat after a while."""
+    """Feeds the web page with images of circuit boards. Images repeat after a while."""
 
     def __init__(self):
         self.data = json.loads(gzip.decompress(FOLDER.joinpath("camera.json.gz").read_bytes()))

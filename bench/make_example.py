@@ -15,7 +15,7 @@ from evaluate import load
 from PIL import Image
 
 OUT = Path(__file__).parents[1] / "src/staleline/example"
-OBJECT, DETECTOR, CHANGE = "candle", "wide-resnet50", "darker"
+OBJECT, DETECTOR, CHANGE = "pcb1", "wide-resnet50", "darker"
 
 
 def pack(name, data):
