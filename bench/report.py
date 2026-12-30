@@ -207,18 +207,19 @@ def predictions(t):
 
 
 def figure(t, path):
-    plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
+    plt.rcParams.update({"font.family": ["Manrope", "DejaVu Sans"], "text.color": "#152344", "axes.labelcolor": "#152344", "axes.edgecolor": "#152344", "xtick.color": "#152344", "ytick.color": "#152344", "figure.facecolor": "#EDF1F5", "axes.facecolor": "#EDF1F5",
+        "font.size": 11, "axes.spines.top": False, "axes.spines.right": False})
     fig, axes = plt.subplots(1, 3, figsize=(12, 4.3), sharex=True, sharey=True)
-    look = {"never": ("#8a929a", "o", "never"), "schedule": ("#b86e00", "s", "schedule"), "most recent": ("#b86e00", "^", "most recent"),
-        "drift test": ("#b86e00", "D", "drift test"), "CTA, window 128": ("#6b4fa0", "P", "CTA"), OURS: ("#005f9e", "*", "staleline")}
+    look = {"never": ("#7E93BC", "o", "never"), "schedule": ("#FF6B5B", "s", "schedule"), "most recent": ("#FF6B5B", "^", "most recent"),
+        "drift test": ("#FF6B5B", "D", "drift test"), "CTA, window 128": ("#152344", "P", "CTA"), OURS: ("#214CE8", "*", "staleline")}
     for ax, (data, name) in zip(axes, ROWS.items(), strict=True):
         for p, (color, marker, label) in look.items():
             d = t[(t.data == data) & (t.policy == p)]
             shift, burst = broken(d), d[d.condition == "burst"]
             ax.scatter(100 * shift.fpr.mean(), 100 * (burst.fnr - burst.old_fnr).mean(), c=color, marker=marker,
                 s=260 if p == OURS else 80, label=label, zorder=3)
-        ax.axvline(10, color="#c9ccd0", lw=1, zorder=0)
-        ax.set_title(name, fontsize=11.5)
+        ax.axvline(10, color="#A8C2EB", lw=1, zorder=0)
+        ax.set_title(name, fontsize=12, weight="bold")
         ax.set_xlabel("False alarms after conditions changed (%)")
     axes[0].set_ylabel("Added misses when real defects rise (points)")
     axes[0].set_xlim(-3, 100)

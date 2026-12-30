@@ -1,3 +1,5 @@
+![staleline: scores move up, so the old threshold now raises false alarms](docs/cover.png)
+
 # staleline
 
 **Your model raises an alarm above a threshold. Is that threshold still right?**
