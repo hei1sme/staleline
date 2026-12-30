@@ -1,0 +1,19 @@
+device,order,items,alarm_rate,warned_at,alarm_rate_after_warning,martingale_at,verdict
+device 1,time,2200,0.03,1674.0,0.025,1673.0,not_enough_evidence
+device 1,shuffled,2200,0.0373,,,,ok
+device 2,time,575,0.0243,,,,ok
+device 2,shuffled,575,0.0452,,,,ok
+device 3,time,2200,0.0705,917.0,0.16,965.0,not_enough_evidence
+device 3,shuffled,2200,0.0564,,,,ok
+device 4,time,2200,0.0382,620.0,0.115,189.0,not_enough_evidence
+device 4,shuffled,2200,0.0455,,,,ok
+device 5,time,2200,0.05,1614.0,0.07,1423.0,not_enough_evidence
+device 5,shuffled,2200,0.0486,,,,ok
+device 6,time,2200,0.1091,1189.0,0.095,338.0,not_enough_evidence
+device 6,shuffled,2200,0.0277,,,,ok
+device 7,time,2200,0.1109,1101.0,0.175,580.0,not_enough_evidence
+device 7,shuffled,2200,0.0618,,,,ok
+device 8,time,2200,0.0445,1132.0,0.35,432.0,not_enough_evidence
+device 8,shuffled,2200,0.0314,,,,ok
+device 9,time,1002,0.015,,,275.0,ok
+device 9,shuffled,1002,0.0579,,,,ok
