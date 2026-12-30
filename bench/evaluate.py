@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from policies import ALPHA, POLICIES, Staleline, quantile
+from policies import POLICIES, Staleline, quantile
 
 from staleline.stats import allowed_above, normals_needed
 

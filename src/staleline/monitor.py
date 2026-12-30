@@ -132,6 +132,15 @@ class Monitor:
         self.episode: _Episode | None = None
         self.proposal: Proposal | None = None
 
+    @property
+    def seen(self) -> int:
+        return self._seen
+
+    @property
+    def holding(self) -> bool:
+        """Is the threshold being kept because checks showed real defects?"""
+        return self._held
+
     # ---- the stream
 
     def update(self, score: float, id: str | None = None) -> Status:
@@ -154,7 +163,7 @@ class Monitor:
         self._alarms.append(alarm)
         self._ask.update(alarm)
         self._flood.update(alarm)
-        self._sunk.update(score <= self._middle)
+        self._sunk.update(score < self._middle)  # strictly: equal scores are not a drop
         self._judge()
         return self.status(alarm)
 
@@ -239,9 +248,8 @@ class Monitor:
 
     def _walk(self) -> tuple[int, int, int | None]:
         """Go down the window from the highest score: normals and defects met, and normals allowed above."""
-        s, e = self.settings, self.episode
         normals = defects = seen = 0
-        for i in e.window:
+        for i in self.episode.window:
             if i not in self._labels:
                 break
             seen += 1

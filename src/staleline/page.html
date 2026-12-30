@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>staleline</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2329;--soft:#5d6670;--line:#d9d8d2;--ok:#17714f;--ask:#8a5a00;--bad:#b3261e;--dot:#7d8891;--go:#1f4e79;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#14181c;--card:#1d2329;--ink:#ecebe6;--soft:#a5adb5;--line:#353d45;--ok:#6fd0a6;--ask:#f0bd5e;--bad:#ff9a8f;--dot:#8d98a2;--go:#8fc1ee;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 16px 60px}
+h1{font-size:18px;margin:0 0 14px;letter-spacing:.01em}
+h2{font-size:16px;margin:0 0 10px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+#verdict{border-left:8px solid var(--tone)}
+#verdict strong{display:block;font-size:clamp(24px,4vw,34px);line-height:1.15;color:var(--tone)}
+#verdict p{margin:8px 0 0;max-width:75ch}
+.facts{color:var(--soft);font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:240px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+button.main{background:var(--go);border-color:var(--go);color:var(--bg)}
+button[aria-pressed=true]{border-color:var(--go);box-shadow:inset 0 0 0 1px var(--go)}
+button:disabled{opacity:.45;cursor:default}
+#items{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#000}
+.item div{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.item span{grid-column:1/-1;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.item button{padding:8px 4px}
+ol{margin:0;padding-left:20px;max-height:260px;overflow:auto}
+li{margin-bottom:6px}
+#error{color:var(--bad)}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1>staleline</h1>
+<section id="verdict" aria-live="polite"><strong></strong><p></p><p class="facts"></p></section>
+<section id="example" hidden>
+<h2>Example line: candles, one image after another</h2>
+<div class="row">
+<button id="play" class="main">Start the line</button>
+<button id="light" aria-pressed="false">Dim the light</button>
+<button id="burst" aria-pressed="false">More real defects</button>
+</div>
+</section>
+<section id="task" hidden>
+<h2></h2>
+<div class="row" id="actions"></div>
+<p id="error" role="alert"></p>
+<div id="items"></div>
+</section>
+<section>
+<h2>Last 300 scores</h2>
+<svg id="chart" role="img" aria-label="Scores and threshold"></svg>
+<p class="facts">Line: threshold. Filled dots raise an alarm. After a check: ring = normal, cross = real defect.</p>
+</section>
+<section><h2>Decisions</h2><ol id="history" reversed></ol></section>
+</main>
+<script>
+const $=s=>document.querySelector(s), words={ok:["Threshold still fine","--ok"],not_trustworthy:["Threshold not trustworthy","--bad"],not_enough_evidence:["Not enough evidence","--ask"]};
+let state, playing=false, busy=false, itemsKey="";
+async function send(action,body={}){
+  if(busy) return; busy=true;
+  try{
+    const r=await fetch("/api/"+action,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await r.json();
+    if(r.ok){$("#error").textContent="";draw(data)}else{playing=false;$("#error").textContent=data.error}
+  }catch{playing=false;$("#error").textContent="The service does not answer."}
+  finally{busy=false}
+}
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+function draw(s){
+  state=s;
+  const [title,tone]=words[s.verdict];
+  $("#verdict").style.setProperty("--tone",`var(${tone})`);
+  $("#verdict strong").textContent=title;
+  $("#verdict p").textContent=s.reason;
+  $("#verdict .facts").textContent=`${s.seen} items seen, threshold ${s.threshold.toPrecision(4)}`+(s.phase?`, ${s.checks_done} human checks since the warning`:"");
+  drawChart(s);drawTask(s);
+  $("#history").replaceChildren(...s.history.slice().reverse().map(e=>el("li",{textContent:say(e)})));
+  if(s.example){
+    $("#example").hidden=false;
+    $("#play").textContent=playing?"Stop the line":"Start the line";
+    $("#light").setAttribute("aria-pressed",s.example.light!=="none");
+    $("#burst").setAttribute("aria-pressed",s.example.defects>.1);
+  }
+}
+function say(e){
+  const at=e.time.slice(11,19)+" ";
+  if(e.event==="verdict") return at+words[e.verdict][0]+": "+e.reason;
+  if(e.event==="check") return at+`Item ${e.id.split("-")[0]} checked: ${e.defect?"real defect":"normal"}`;
+  if(e.event==="apply") return at+`New threshold in use: ${e.threshold.toPrecision(4)}`;
+  return at+({apply:"Proposal",refuse:"Refused",wait:"Wait"})[e.action]+": "+e.reason;
+}
+function drawTask(s){
+  const task=$("#task"), actions=[], p=s.proposal;
+  task.hidden=!s.phase;
+  if(!s.phase){itemsKey="";$("#items").replaceChildren();return}
+  let title;
+  if(s.phase==="refused") title="No new threshold. Inspect by hand and repair the cause.";
+  else if(s.check.length) title=`Please look at ${s.check.length} item${s.check.length>1?"s":""}`;
+  else if(s.wait) title=`${s.wait} more items must arrive`;
+  else{
+    title="Enough items were checked";
+    if(p&&p.action==="apply"){
+      title=`Proposed threshold: ${p.threshold.toPrecision(4)}. ${p.reason}`;
+      actions.push(el("button",{className:"main",textContent:"Use this threshold",onclick:()=>send("apply",{by:"web page"})}));
+    }else actions.push(el("button",{className:"main",textContent:"Work out a new threshold",onclick:()=>send("recalibrate")}));
+    if(s.example&&!(p&&p.miss_range)) actions.push(el("button",{textContent:"Score 10 known defects again",onclick:async()=>{await send("example",{known:true});await send("recalibrate")}}));
+  }
+  $("#task h2").textContent=title;$("#actions").replaceChildren(...actions);
+  const key=s.check.join("|");
+  if(key===itemsKey) return;
+  itemsKey=key;
+  $("#items").replaceChildren(...s.check.map(id=>{
+    const box=el("div",{className:"item"}), n=id.split("-")[0];
+    if(s.example){
+      const img=el("img",{src:"/image/"+encodeURIComponent(id),alt:`Item ${n}`});
+      if(s.example.lights[id]!=="none") img.style.filter="brightness(.6)";
+      box.append(img);
+    }
+    const answer=(text,defect)=>el("button",{textContent:text,ariaLabel:`Item ${n}: ${text}`,onclick:()=>send("check",{id,defect,by:"web page"})});
+    box.append(el("div",{},el("span",{textContent:s.example?`Item ${n}`:`Item ${id}`}),answer("Normal",false),answer("Defect",true)));
+    return box;
+  }));
+}
+function drawChart(s){
+  const svg=$("#chart"), W=svg.clientWidth||900, H=240, left=46, ns="http://www.w3.org/2000/svg";
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  if(!s.scores.length){svg.replaceChildren();return}
+  const lines=s.thresholds.map(t=>t[1]), lo=Math.min(...s.scores,...lines), hi=Math.max(...s.scores,...lines), pad=(hi-lo||1)*.06;
+  const x=i=>left+(i-s.first+.5)*(W-left-6)/Math.max(60,s.scores.length), y=v=>H-8-(v-lo+pad)*(H-16)/(hi-lo+2*pad);
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n), out=[];
+  const add=(tag,a,text)=>{const e=document.createElementNS(ns,tag);for(const k in a)e.setAttribute(k,a[k]);if(text)e.textContent=text;out.push(e)};
+  for(const v of [lo,hi]) add("text",{x:0,y:y(v)+4,"font-size":12,fill:css("--soft")},v.toPrecision(3));
+  let k=0;
+  s.scores.forEach((v,j)=>{
+    const i=s.first+j;while(k+1<s.thresholds.length&&s.thresholds[k+1][0]<=i)k++;
+    const over=v>s.thresholds[k][1], seen=s.answers[i];
+    if(seen===true) add("path",{d:`M${x(i)-4} ${y(v)-4}l8 8m0-8l-8 8`,stroke:css("--bad"),"stroke-width":2.5});
+    else add("circle",{cx:x(i),cy:y(v),r:seen===false?4.5:over?3.2:2,fill:over&&seen===undefined?css("--ask"):seen===false?"none":css("--dot"),stroke:seen===false?css("--ok"):"none","stroke-width":2.5});
+  });
+  s.thresholds.forEach(([from,v],n)=>{
+    const a=Math.max(from,s.first), b=n+1<s.thresholds.length?s.thresholds[n+1][0]:s.first+Math.max(60,s.scores.length);
+    if(b>a) add("line",{x1:x(a),x2:x(b),y1:y(v),y2:y(v),stroke:css("--ink"),"stroke-width":2});
+  });
+  svg.replaceChildren(...out);
+}
+$("#play").onclick=()=>{playing=!playing;draw(state)};
+$("#light").onclick=()=>send("example",{light:state.example.light==="none"?state.example.change:"none"});
+$("#burst").onclick=()=>send("example",{defects:state.example.defects>.1?.02:.4});
+setInterval(async()=>{
+  if(busy) return;
+  if(playing){
+    if(state.check.length||(state.phase&&!state.wait)){playing=false;draw(state);return}
+    await send("example",{items:1});
+  }
+},130);
+async function refresh(){if(!busy&&!playing)try{draw(await(await fetch("/api/state")).json())}catch{}}
+refresh();setInterval(refresh,3000);addEventListener("resize",()=>state&&drawChart(state));
+</script>
+</html>
