@@ -1,0 +1,32 @@
+{
+ "quiet_items": 480000,
+ "false_warnings": 0,
+ "up": {
+  "runs": 600,
+  "new_thresholds": 600,
+  "mean_false_alarms": 0.0313,
+  "above_limit": 0.0133,
+  "median_checks": 8.0
+ },
+ "down": {
+  "runs": 600,
+  "new_thresholds": 600,
+  "mean_false_alarms": 0.0377,
+  "above_limit": 0.0183,
+  "median_checks": 3.0
+ },
+ "wider": {
+  "runs": 600,
+  "new_thresholds": 598,
+  "mean_false_alarms": 0.0282,
+  "above_limit": 0.0017,
+  "median_checks": 13.0
+ },
+ "up, 20% defects": {
+  "runs": 600,
+  "new_thresholds": 596,
+  "mean_false_alarms": 0.0339,
+  "above_limit": 0.0319,
+  "median_checks": 22.0
+ }
+}
