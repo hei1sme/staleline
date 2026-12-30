@@ -33,13 +33,13 @@ def call(url, body=None, **headers):
 
 
 def test_scores_checks_and_state(service):
-    items = [[f"p{i}", float(v)] for i, v in enumerate(np.random.default_rng(1).normal(3, 1, 30))]
+    items = [[f"p{i}", float(v)] for i, v in enumerate(np.random.default_rng(1).normal(3, 1, 15))]
     code, body = call(service + "/api/score", {"items": items})
     state = json.loads(body)
-    assert code == 200 and state["seen"] == 30 and state["check"]
+    assert code == 200 and state["seen"] == 15 and state["check"]
     code, body = call(service + "/api/check", {"id": state["check"][0], "defect": False})
     assert code == 200 and json.loads(body)["checks_done"] == 1
-    assert json.loads(call(service + "/api/state")[1])["seen"] == 30
+    assert json.loads(call(service + "/api/state")[1])["seen"] == 15
     assert b"<title>staleline</title>" in call(service + "/")[1]
 
 

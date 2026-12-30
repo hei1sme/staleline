@@ -127,6 +127,8 @@ def handler(app: App, port: int):
                 return
             try:
                 body = json.loads(self.rfile.read(size))
+                if not isinstance(body, dict):
+                    raise ValueError("send a JSON object")
                 with app.lock:
                     self.answer(200, app.post(self.path.removeprefix("/api/"), body))
             except KeyError as error:
