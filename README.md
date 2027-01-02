@@ -2,6 +2,10 @@
 
 # staleline
 
+[![Tests](https://github.com/hei1sme/staleline/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hei1sme/staleline/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-214CE8)
+[![Code license: MIT](https://img.shields.io/badge/code-MIT-214CE8)](LICENSE)
+
 **Your model raises an alarm above a threshold. Is that threshold still right?**
 
 New light on a production line or a new device in a network changes the scores of normal items. The old threshold then
