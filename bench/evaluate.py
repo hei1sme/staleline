@@ -73,7 +73,8 @@ def units(scores, part):
 
 
 def split(scores, unit, condition, rng):
-    """Reference, stream before, stream after, known defects and audit, with no item in two parts."""
+    """Reference, stream before, stream after, known defects and audit. No item is in two parts, with one exception:
+    without a change, a defect of the stream before can come again in the stream after."""
     data, obj, detector, change = unit
     get = lambda c, label: scores[data, obj, detector, c, label]
     same = condition in ("none", "burst")
@@ -93,13 +94,14 @@ def split(scores, unit, condition, rng):
         if same:
             before, after, audit = deal(base, 30, 60, 30)
             known, bad_audit, bad = deal(base_bad, KNOWN, 20, len(base_bad) - KNOWN - 20)
+            before_bad = bad
         else:
             before = deal(base, 60)[0]
             new, new_bad = get(change, "normal"), get(change, "defect")
             stream = int(0.7 * len(new))
             after, audit = deal(new, stream, len(new) - stream)
             known, bad_audit, bad = deal(new_bad, KNOWN, len(new_bad) // 2, len(new_bad) - KNOWN - len(new_bad) // 2)
-        before_bad = base_bad
+            before_bad = base_bad
     else:
         old, old_bad = get("none", "normal"), get("none", "defect")
         new = old if same else get(change, "normal")
@@ -109,15 +111,18 @@ def split(scores, unit, condition, rng):
             ref, before, after, audit = deal(old, *sizes)
             known, bad_audit, bad = deal(old_bad, *bad_sizes)
             after, audit = new[after.index], new[audit.index]
+            before_bad = old_bad[bad.index]
             known, bad_audit, bad = (new_bad[x.index] for x in (known, bad_audit, bad))
         elif same:
             ref, before, after, audit = deal(old, 300, 150, 400, 500)
             known, bad_audit, bad = deal(old_bad, KNOWN, 150, 240)
+            before_bad = bad
         else:
             ref, before = deal(old, 300, 150)
             after, audit = deal(new, 400, 500)
             known, bad_audit, bad = deal(new_bad, KNOWN, 150, 240)
-        reference, before_bad = ref.to_numpy(), old_bad
+            before_bad = old_bad
+        reference = ref.to_numpy()
 
     def mix(normal, defects, share):
         """A stream in random order in which each item is a defect with the given probability."""

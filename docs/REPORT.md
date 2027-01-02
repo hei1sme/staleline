@@ -53,9 +53,9 @@ A threshold is *broken* if more than 10% of the audit normals raise an alarm.
 
 | Held-out data | P1: false alarms at most 10% | P2: burst, added misses (ours; schedule; most recent) | P3: at most 20 checks | P4: false warnings at most 2% | P5: refusals right in 80% |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | NO (17.1%) | yes (0.0%; 46.9%; 52.7%) | yes (8) | yes (0 of 303) | yes (97% of 95) |
-| RobustAD, recorded changes | NO (59.7%) | yes (0.0%; 23.3%; 52.2%) | yes (6) | yes (0 of 144) | yes (100% of 678) |
-| N-BaIoT, new device | NO (41.4%) | yes (0.0%; 45.9%; 46.3%) | yes (12) | yes (0 of 197) | yes (96% of 993) |
+| VisA, synthetic changes | NO (17.3%) | yes (0.0%; 47.2%; 52.8%) | yes (9) | yes (0 of 303) | yes (95% of 100) |
+| RobustAD, recorded changes | NO (59.7%) | yes (0.0%; 24.0%; 51.4%) | yes (6) | yes (0 of 144) | yes (100% of 678) |
+| N-BaIoT, new device | NO (41.4%) | yes (0.0%; 46.4%; 45.8%) | yes (12) | yes (0 of 197) | yes (96% of 993) |
 
 P1 failed on all three sets. It asked for few false alarms over *all* broken thresholds, and staleline leaves the old threshold in place when it
 refuses or has noticed nothing. The table of decisions below shows where the false alarms remain. P5 looks better than it is: on RobustAD and N-BaIoT
@@ -65,9 +65,9 @@ refuses or has noticed nothing. The table of decisions below shows where the fal
 
 | Data | Decision | Runs | False alarms before | after | Misses before | after | Misses with the ideal threshold | Checks |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | new threshold | 263 of 620 | 51.2% | 3.4% | 7.6% | 46.2% | 40.7% | 8 |
-| VisA, synthetic changes | refused | 52 of 620 | 89.8% | 89.8% | 4.8% | 4.8% | 86.3% | 7 |
-| VisA, synthetic changes | nothing yet | 305 of 620 | 16.5% | 16.5% | 21.6% | 21.6% | 38.3% | 0 |
+| VisA, synthetic changes | new threshold | 259 of 620 | 51.2% | 3.1% | 7.7% | 47.6% | 40.6% | 9 |
+| VisA, synthetic changes | refused | 58 of 620 | 85.7% | 85.7% | 5.5% | 5.5% | 83.3% | 7 |
+| VisA, synthetic changes | nothing yet | 303 of 620 | 16.4% | 16.4% | 21.5% | 21.5% | 38.0% | 0 |
 | RobustAD, recorded changes | new threshold | 43 of 671 | 77.9% | 4.2% | 14.7% | 88.9% | 89.2% | 6 |
 | RobustAD, recorded changes | refused | 403 of 671 | 87.3% | 87.3% | 11.6% | 11.6% | 91.8% | 6 |
 | RobustAD, recorded changes | nothing yet | 225 of 671 | 20.9% | 20.9% | 57.1% | 57.1% | 73.1% | 0 |
@@ -77,11 +77,11 @@ refuses or has noticed nothing. The table of decisions below shows where the fal
 
 "Ideal threshold" is the 95% quantile of the audit normals, which nobody knows in practice.
 
-Of the new thresholds, 2.3%, 16.3% and 0.0% had more than 10% false alarms on the audit part (VisA, RobustAD, N-BaIoT). On RobustAD the audit part has only
-18 to 36 normal images, so two unlucky images are enough. The 95% intervals of the mean, over whole changes, are 3.1 to 3.7%, 1.8 to 5.3% and
-4.0 to 6.0% for false alarms and 34.2 to 59.7%, 85.7 to 97.1% and 40.5 to 71.3% for misses.
+Of the new thresholds, 1.5%, 16.3% and 0.0% had more than 10% false alarms on the audit part (VisA, RobustAD, N-BaIoT). On RobustAD the audit part has only
+18 to 36 normal images, so two unlucky images are enough. The 95% intervals of the mean, over whole changes, are 2.7 to 3.5%, 1.8 to 5.3% and
+4.0 to 6.0% for false alarms and 34.8 to 62.2%, 85.7 to 97.1% and 40.5 to 71.3% for misses.
 
-New thresholds that should have been refused, because even the ideal one misses more than half of the defects: 100 of 263 on VisA,
+New thresholds that should have been refused, because even the ideal one misses more than half of the defects: 97 of 259 on VisA,
 43 of 43 on RobustAD, 6 of 36 on N-BaIoT. staleline prints the range of the miss rate in these cases, but it does not stop.
 
 ### All policies
@@ -93,23 +93,23 @@ After a change, for broken thresholds, and in streams where only the defects inc
 | Policy | False alarms after a change | Misses after a change | False alarms after more defects | Misses after more defects |
 | --- | ---: | ---: | ---: | ---: |
 | never | 37.4% | 14.2% | 4.8% | 36.0% |
-| schedule | 4.2% | 46.7% | 0.4% | 82.9% |
-| most recent | 4.2% | 46.8% | 0.2% | 88.7% |
-| drift test | 5.1% | 45.1% | 1.3% | 77.6% |
-| CTA, window 128 | 2.6% | 53.9% | 4.7% | 36.8% |
-| CTA, window 32 | 2.5% | 54.5% | 4.1% | 38.9% |
-| **staleline** | 17.1% | 30.6% | 4.8% | 36.0% |
+| schedule | 4.4% | 46.2% | 0.3% | 83.2% |
+| most recent | 4.5% | 46.1% | 0.2% | 88.7% |
+| drift test | 4.9% | 45.2% | 1.4% | 77.5% |
+| CTA, window 128 | 2.6% | 53.8% | 4.7% | 36.9% |
+| CTA, window 32 | 2.5% | 54.5% | 4.1% | 39.1% |
+| **staleline** | 17.3% | 30.9% | 4.8% | 36.0% |
 
 **RobustAD**
 
 | Policy | False alarms after a change | Misses after a change | False alarms after more defects | Misses after more defects |
 | --- | ---: | ---: | ---: | ---: |
 | never | 64.4% | 27.1% | 5.9% | 38.3% |
-| schedule | 5.5% | 84.7% | 4.2% | 61.6% |
-| most recent | 4.9% | 85.5% | 1.4% | 90.4% |
-| drift test | 6.1% | 83.2% | 2.0% | 83.5% |
-| CTA, window 128 | 58.9% | 29.2% | 3.7% | 40.7% |
-| CTA, window 32 | 5.8% | 83.8% | 3.3% | 43.1% |
+| schedule | 5.5% | 84.7% | 4.2% | 62.3% |
+| most recent | 4.9% | 85.5% | 1.5% | 89.7% |
+| drift test | 6.1% | 83.2% | 2.2% | 80.6% |
+| CTA, window 128 | 58.9% | 29.2% | 3.7% | 40.6% |
+| CTA, window 32 | 5.8% | 83.8% | 3.2% | 43.5% |
 | **staleline** | 59.7% | 31.8% | 5.9% | 38.3% |
 
 **N-BaIoT**
@@ -117,16 +117,16 @@ After a change, for broken thresholds, and in streams where only the defects inc
 | Policy | False alarms after a change | Misses after a change | False alarms after more defects | Misses after more defects |
 | --- | ---: | ---: | ---: | ---: |
 | never | 43.9% | 42.2% | 5.0% | 45.8% |
-| schedule | 4.7% | 93.8% | 2.8% | 91.7% |
-| most recent | 4.7% | 93.0% | 2.6% | 92.1% |
-| drift test | 4.9% | 92.9% | 2.6% | 91.5% |
-| CTA, window 128 | 6.5% | 88.9% | 4.7% | 47.8% |
-| CTA, window 32 | 5.8% | 89.9% | 4.5% | 49.0% |
+| schedule | 4.7% | 93.8% | 2.7% | 92.2% |
+| most recent | 4.7% | 93.0% | 2.8% | 91.6% |
+| drift test | 4.9% | 92.9% | 2.7% | 90.6% |
+| CTA, window 128 | 6.5% | 88.9% | 4.7% | 47.5% |
+| CTA, window 32 | 5.8% | 89.9% | 4.6% | 48.4% |
 | **staleline** | 41.4% | 44.6% | 5.0% | 45.8% |
 
 The schedule, the most recent scores and the drift test reach 4 to 6% false alarms after a change. The same rules raise the threshold when defects increase, and then miss most of them.
-CTA avoids that, as its authors say, and needs no labels. On VisA it leaves fewer false alarms than staleline (2.6% against 17.1%) at the price of
-more misses (53.9% against 30.6%), so our human checks did not buy a better threshold there. What they buy is the refusal: CTA does not say when the detector is lost. Its window of 128 is
+CTA avoids that, as its authors say, and needs no labels. On VisA it leaves fewer false alarms than staleline (2.6% against 17.3%) at the price of
+more misses (53.8% against 30.9%), so our human checks did not buy a better threshold there. What they buy is the refusal: CTA does not say when the detector is lost. Its window of 128 is
 longer than most RobustAD streams here, which explains its first line there; the window of 32 is the fair one. CTA is our own short version, not the authors' code.
 
 New conditions together with 30% defects:
@@ -134,9 +134,9 @@ New conditions together with 30% defects:
 | Data | Policy | False alarms | Misses | Misses with the ideal threshold |
 | --- | --- | ---: | ---: | ---: |
 | VisA, synthetic changes | never | 20.3% | 24.1% | 38.9% |
-| VisA, synthetic changes | schedule | 0.6% | 78.1% | 38.9% |
+| VisA, synthetic changes | schedule | 0.7% | 77.7% | 38.9% |
 | VisA, synthetic changes | CTA, window 128 | 2.5% | 49.4% | 38.9% |
-| VisA, synthetic changes | staleline | 13.2% | 29.6% | 38.9% |
+| VisA, synthetic changes | staleline | 13.1% | 29.8% | 38.9% |
 | RobustAD, recorded changes | never | 50.4% | 28.0% | 73.2% |
 | RobustAD, recorded changes | schedule | 15.9% | 75.3% | 73.2% |
 | RobustAD, recorded changes | CTA, window 128 | 45.1% | 30.7% | 73.2% |
@@ -150,21 +150,21 @@ New conditions together with 30% defects:
 
 | Data | Method | Broken thresholds noticed | Median delay, items | False warnings, nothing changed | Warnings where the threshold was wrong from the start |
 | --- | --- | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | staleline | 51.1% | 19 | 0 of 303 | 1 of 17 |
-| VisA, synthetic changes | drift test | 94.5% | 28 | 3 of 303 | 2 of 17 |
-| VisA, synthetic changes | martingale (nonconform) | 91.3% | 39 | 0 of 303 | 0 of 17 |
+| VisA, synthetic changes | staleline | 52.3% | 22 | 0 of 303 | 1 of 17 |
+| VisA, synthetic changes | drift test | 94.0% | 28 | 3 of 303 | 1 of 17 |
+| VisA, synthetic changes | martingale (nonconform) | 91.5% | 39 | 0 of 303 | 0 of 17 |
 | RobustAD, recorded changes | staleline | 68.0% | 6 | 0 of 144 | 0 of 16 |
-| RobustAD, recorded changes | drift test | 93.3% | 20 | 0 of 144 | 0 of 16 |
+| RobustAD, recorded changes | drift test | 93.3% | 20 | 1 of 144 | 0 of 16 |
 | RobustAD, recorded changes | martingale (nonconform) | 91.5% | 31 | 0 of 144 | 0 of 16 |
 | N-BaIoT, new device | staleline | 92.7% | 28 | 0 of 197 | 0 of 3 |
-| N-BaIoT, new device | drift test | 98.4% | 26 | 14 of 197 | 0 of 3 |
+| N-BaIoT, new device | drift test | 98.4% | 26 | 7 of 197 | 0 of 3 |
 | N-BaIoT, new device | martingale (nonconform) | 100.0% | 39 | 0 of 197 | 0 of 3 |
 
 | Data | False alarms of the old threshold | Runs | Noticed | Median delay, items | Items in the stream after the change |
 | --- | --- | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | 10 to 20% | 250 | 5% | 102 | 142 |
-| VisA, synthetic changes | 20 to 40% | 176 | 63% | 60 | 143 |
-| VisA, synthetic changes | 40 to 70% | 85 | 100% | 20 | 143 |
+| VisA, synthetic changes | 10 to 20% | 250 | 4% | 87 | 143 |
+| VisA, synthetic changes | 20 to 40% | 176 | 68% | 67 | 143 |
+| VisA, synthetic changes | 40 to 70% | 85 | 100% | 23 | 143 |
 | VisA, synthetic changes | above 70% | 109 | 100% | 6 | 143 |
 | RobustAD, recorded changes | 10 to 20% | 131 | 7% | 55 | 85 |
 | RobustAD, recorded changes | 20 to 40% | 134 | 34% | 34 | 84 |
@@ -182,30 +182,30 @@ most. The drift test and the martingale react to any change of the scores, so th
 
 | Data | What the person looks at | New thresholds | Median checks | False alarms | Misses |
 | --- | --- | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | highest scores first | 263 of 620 | 8 | 3.4% | 46.2% |
-| VisA, synthetic changes | random sample | 313 of 620 | 34 | 3.0% | 55.4% |
+| VisA, synthetic changes | highest scores first | 259 of 620 | 9 | 3.1% | 47.6% |
+| VisA, synthetic changes | random sample | 315 of 620 | 34 | 2.6% | 57.5% |
 | RobustAD, recorded changes | highest scores first | 43 of 671 | 6 | 4.2% | 88.9% |
 | RobustAD, recorded changes | random sample | 428 of 671 | 34 | 3.1% | 94.9% |
 | N-BaIoT, new device | highest scores first | 36 of 641 | 12 | 4.4% | 44.0% |
 | N-BaIoT, new device | random sample | 467 of 641 | 35 | 2.7% | 95.7% |
 
-The two lines cover different runs, because the random sample has no refusal step. In the runs where both gave a new threshold, the medians were 8 against 34 checks
-on VisA (263 runs; false alarms 3.4% against 3.1%, misses 46.2% against 48.3%), 6 against 34 on RobustAD (43 runs) and 12 against 35 on
+The two lines cover different runs, because the random sample has no refusal step. In the runs where both gave a new threshold, the medians were 9 against 35 checks
+on VisA (259 runs; false alarms 3.1% against 2.6%, misses 47.6% against 50.9%), 6 against 34 on RobustAD (43 runs) and 12 against 35 on
 N-BaIoT (36 runs). Checks include the first question. Ten known defects are scored again in addition; nobody has to look at them.
 
 ### Wrong answers
 
 | Data | Wrong answers | False alarms, new threshold | Misses, new threshold | Threshold moved although only defects increased | Added misses there |
 | --- | --- | ---: | ---: | ---: | ---: |
-| VisA, synthetic changes | 0% | 3.4% | 46.2% | 0.0% | 0.0% |
-| VisA, synthetic changes | 5% | 3.4% | 46.4% | 0.0% | 0.0% |
-| VisA, synthetic changes | 10% | 3.6% | 45.9% | 0.0% | 0.0% |
+| VisA, synthetic changes | 0% | 3.1% | 47.6% | 0.0% | 0.0% |
+| VisA, synthetic changes | 5% | 3.1% | 47.6% | 0.0% | 0.0% |
+| VisA, synthetic changes | 10% | 3.2% | 47.2% | 0.0% | 0.0% |
 | RobustAD, recorded changes | 0% | 4.2% | 88.9% | 0.0% | 0.0% |
 | RobustAD, recorded changes | 5% | 4.5% | 88.4% | 0.0% | 0.0% |
 | RobustAD, recorded changes | 10% | 4.7% | 88.6% | 0.0% | 0.0% |
 | N-BaIoT, new device | 0% | 4.4% | 44.0% | 0.0% | 0.0% |
 | N-BaIoT, new device | 5% | 4.6% | 44.1% | 0.0% | 0.0% |
-| N-BaIoT, new device | 10% | 4.9% | 38.8% | 0.5% | 0.1% |
+| N-BaIoT, new device | 10% | 4.9% | 38.8% | 0.0% | 0.0% |
 
 Random mistakes did little harm here. Real mistakes are not random: people miss the faint defects, and this was not tested.
 
@@ -271,37 +271,37 @@ So the promise about false warnings does not hold for traffic in time order, whe
 | robustad | PCB | position | wide-resnet50 | 100% | 93% | 0% | 7% | 90% | 8% | 92% |
 | robustad | PCB | shadow | wide-resnet50 | 99% | 99% | 0% | 0% | 97% | 0% | 100% |
 | visa | cashew | defocus | dinov2-s | 10% | 10% | 33% | 33% | 41% | 0% | 0% |
-| visa | cashew | noise | dinov2-s | 20% | 13% | 37% | 44% | 54% | 28% | 0% |
+| visa | cashew | noise | dinov2-s | 20% | 13% | 37% | 45% | 54% | 25% | 2% |
 | visa | cashew | side | dinov2-s | 8% | 8% | 28% | 28% | 35% | 0% | 0% |
 | visa | cashew | warm | dinov2-s | 5% | 5% | 36% | 36% | 37% | 0% | 0% |
-| visa | cashew | defocus | wide-resnet50 | 44% | 4% | 4% | 34% | 31% | 90% | 0% |
-| visa | cashew | noise | wide-resnet50 | 11% | 11% | 26% | 26% | 35% | 0% | 0% |
-| visa | cashew | side | wide-resnet50 | 15% | 11% | 9% | 12% | 20% | 15% | 0% |
-| visa | cashew | warm | wide-resnet50 | 19% | 15% | 8% | 14% | 27% | 18% | 0% |
+| visa | cashew | defocus | wide-resnet50 | 44% | 4% | 4% | 34% | 31% | 88% | 0% |
+| visa | cashew | noise | wide-resnet50 | 11% | 11% | 26% | 27% | 35% | 2% | 0% |
+| visa | cashew | side | wide-resnet50 | 15% | 12% | 9% | 11% | 20% | 12% | 0% |
+| visa | cashew | warm | wide-resnet50 | 19% | 14% | 8% | 15% | 27% | 22% | 0% |
 | visa | macaroni1 | defocus | dinov2-s | 7% | 7% | 30% | 30% | 36% | 0% | 0% |
 | visa | macaroni1 | noise | dinov2-s | 100% | 97% | 2% | 4% | 96% | 2% | 98% |
 | visa | macaroni1 | side | dinov2-s | 9% | 9% | 32% | 32% | 44% | 0% | 0% |
 | visa | macaroni1 | warm | dinov2-s | 5% | 5% | 45% | 45% | 46% | 0% | 0% |
-| visa | macaroni1 | defocus | wide-resnet50 | 26% | 11% | 19% | 42% | 50% | 42% | 5% |
-| visa | macaroni1 | noise | wide-resnet50 | 99% | 9% | 0% | 63% | 63% | 95% | 5% |
+| visa | macaroni1 | defocus | wide-resnet50 | 26% | 10% | 19% | 42% | 50% | 42% | 5% |
+| visa | macaroni1 | noise | wide-resnet50 | 99% | 10% | 0% | 65% | 63% | 92% | 8% |
 | visa | macaroni1 | side | wide-resnet50 | 6% | 6% | 61% | 61% | 64% | 0% | 0% |
-| visa | macaroni1 | warm | wide-resnet50 | 8% | 8% | 44% | 44% | 52% | 0% | 0% |
+| visa | macaroni1 | warm | wide-resnet50 | 8% | 8% | 44% | 44% | 52% | 0% | 2% |
 | visa | pcb3 | defocus | dinov2-s | 7% | 7% | 46% | 46% | 52% | 0% | 0% |
-| visa | pcb3 | noise | dinov2-s | 55% | 14% | 22% | 60% | 64% | 75% | 20% |
+| visa | pcb3 | noise | dinov2-s | 55% | 16% | 22% | 59% | 64% | 70% | 22% |
 | visa | pcb3 | side | dinov2-s | 7% | 7% | 37% | 37% | 44% | 0% | 0% |
 | visa | pcb3 | warm | dinov2-s | 6% | 6% | 42% | 42% | 45% | 0% | 0% |
-| visa | pcb3 | defocus | wide-resnet50 | 34% | 10% | 14% | 39% | 46% | 57% | 2% |
+| visa | pcb3 | defocus | wide-resnet50 | 34% | 11% | 14% | 39% | 46% | 55% | 8% |
 | visa | pcb3 | noise | wide-resnet50 | 5% | 5% | 58% | 58% | 57% | 0% | 0% |
 | visa | pcb3 | side | wide-resnet50 | 7% | 7% | 54% | 54% | 58% | 0% | 0% |
-| visa | pcb3 | warm | wide-resnet50 | 22% | 12% | 32% | 45% | 53% | 38% | 0% |
+| visa | pcb3 | warm | wide-resnet50 | 22% | 11% | 32% | 48% | 53% | 42% | 0% |
 | visa | pipe_fryum | defocus | dinov2-s | 7% | 7% | 7% | 7% | 11% | 0% | 0% |
-| visa | pipe_fryum | noise | dinov2-s | 40% | 6% | 6% | 28% | 28% | 82% | 0% |
+| visa | pipe_fryum | noise | dinov2-s | 40% | 5% | 6% | 29% | 28% | 85% | 0% |
 | visa | pipe_fryum | side | dinov2-s | 5% | 5% | 4% | 4% | 3% | 0% | 0% |
 | visa | pipe_fryum | warm | dinov2-s | 4% | 4% | 4% | 4% | 3% | 0% | 0% |
-| visa | pipe_fryum | defocus | wide-resnet50 | 24% | 10% | 2% | 13% | 14% | 48% | 0% |
-| visa | pipe_fryum | noise | wide-resnet50 | 36% | 9% | 5% | 12% | 12% | 60% | 0% |
-| visa | pipe_fryum | side | wide-resnet50 | 12% | 12% | 6% | 8% | 13% | 5% | 0% |
-| visa | pipe_fryum | warm | wide-resnet50 | 8% | 7% | 7% | 8% | 12% | 2% | 0% |
+| visa | pipe_fryum | defocus | wide-resnet50 | 24% | 10% | 2% | 13% | 14% | 45% | 0% |
+| visa | pipe_fryum | noise | wide-resnet50 | 36% | 10% | 5% | 12% | 12% | 60% | 0% |
+| visa | pipe_fryum | side | wide-resnet50 | 12% | 12% | 6% | 7% | 13% | 2% | 0% |
+| visa | pipe_fryum | warm | wide-resnet50 | 8% | 8% | 7% | 7% | 12% | 0% | 0% |
 
 ## 5. What did not work, and what we would try next
 

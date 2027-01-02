@@ -16,10 +16,10 @@ new one is needed, it tells you which few items to check, and it refuses if no t
 
 ## The main number
 
-**8 human checks instead of 34.** On product images with kinds of change that we had kept aside, a new threshold needed a
-median of 8 checks, because staleline asks for the highest scores first. Checking a random sample needed 34 for the same
-promise. False alarms fell from 51.2% to 3.4%. **Missed defects rose from 7.6% to 46.2%**; with the best possible threshold for
-the new images they would be 40.7%. A threshold trades one error for the other, so we always show both.
+**9 human checks instead of 35.** On product images with kinds of change that we had kept aside, a new threshold needed a
+median of 9 checks, because staleline asks for the highest scores first. Checking a random sample needed 35 for the same
+promise. False alarms fell from 51.2% to 3.1%. **Missed defects rose from 7.7% to 47.6%**; with the best possible threshold for
+the new images they would be 40.6%. A threshold trades one error for the other, so we always show both.
 
 ![False alarms after a change against misses hidden when defects rise](docs/results.png)
 
@@ -87,12 +87,12 @@ the same as a web page and JSON service on your own computer.
 
 ## What did not work
 
-- **Our first prediction failed.** We expected at most 10% false alarms after every kind of change. It was 17.1%,
+- **Our first prediction failed.** We expected at most 10% false alarms after every kind of change. It was 17.3%,
   59.7% and 41.4% on the three held-out sets, because staleline often refuses or does not notice in time.
-- **A method without labels had fewer false alarms.** On VisA, CTA reached 2.6% false alarms and staleline 17.1%, with 0.9% added misses when
+- **A method without labels had fewer false alarms.** On VisA, CTA reached 2.6% false alarms and staleline 17.3%, with 1.0% added misses when
   defects rose. If you only want few false alarms, use CTA. staleline adds the refusal and a check by a person.
-- **Small damage goes unseen.** When 10 to 20% of normal items raised an alarm, staleline noticed it in only 5% of the runs on
-  VisA. The simple drift test noticed broken thresholds more often (95% against 51%), but then it moves the threshold blindly.
+- **Small damage goes unseen.** When 10 to 20% of normal items raised an alarm, staleline noticed it in only 4% of the runs on
+  VisA. The simple drift test noticed broken thresholds more often (94% against 52%), but then it moves the threshold blindly.
 - **Refusing is not repairing.** On photos with recorded changes staleline refused in 403 of 671 runs. That was right, because the
   best possible threshold would have missed 91.8% of the defects. But the false alarms stay until somebody fixes the cause.
 - **It should have refused more.** On the same photos it allowed 43 new thresholds that miss 88.9% of the defects. Ten known defects were too few to be sure.

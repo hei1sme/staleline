@@ -120,3 +120,10 @@ At most 3 Colab units, one hour of CPU time per evaluation, 500 MB of local down
 2. At the same time: with `none`, a warning counts as false only if the old threshold is not too low by the definition
    above. RobustAD's test images differ from its training images, so its threshold can be wrong from the start. The
    raw share of warnings is reported too.
+3. **2 January 2027, correction after publication.** The up to five defects of the stream before the change were drawn from
+   all defects, so some were also known or audit items. They now come from defects that are in neither part. The saved
+   scores are the same; the runs were replayed. On VisA: median checks 8 -> 9, and 34 -> 35 for a random sample; runs with
+   a new threshold 263 -> 259 of 620; in these, false alarms 3.4% -> 3.1%, misses 46.2% -> 47.6%. Broken thresholds left
+   after all changes: 17.1% -> 17.3% false alarms. The published code still
+   gives the published runs exactly. The corrected replay also draws other random streams, so these differences are not
+   the effect of the overlap alone. No prediction changed between yes and no. Times per item were not measured again.
